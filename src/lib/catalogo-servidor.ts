@@ -20,6 +20,7 @@ export async function obterCatalogo(): Promise<Categoria[]> {
       .sort((a, b) => a.position - b.position)
       .map((s) => ({
         id: s.id,
+        slug: s.slug,
         nome: s.name,
         duracaoMin: s.duration_min,
         precoCents: s.price_cents,
