@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { preco, type Categoria, type Servico } from "@/data/catalogo";
 import { Simbolo } from "@/components/Marca";
-import { horariosLivres, marcar, modoDemo, type Slot } from "@/lib/agenda";
+import { horariosLivres, marcar, modoDemo, MARCACAO_AUTOMATICA, WHATSAPP_NUMERO, type Slot } from "@/lib/agenda";
 
 type Ctx = { abrir: (servicoId?: string) => void };
 const ReservaCtx = createContext<Ctx>({ abrir: () => {} });
@@ -43,12 +43,13 @@ export function BotaoMarcar({ servicoId, className = "btn btn-cheio", children =
   );
 }
 
-type Passo = "servico" | "horario" | "dados" | "feito";
+type Passo = "servico" | "horario" | "dados" | "feito" | "pedido";
+const depoisDoServico: Passo = MARCACAO_AUTOMATICA ? "horario" : "pedido";
 
 function Modal({ catalogo, servicoInicial, fechar }: { catalogo: Categoria[]; servicoInicial?: string; fechar: () => void }) {
   const todos = useMemo(() => catalogo.flatMap((c) => c.servicos), [catalogo]);
   const [servico, setServico] = useState<Servico | undefined>(() => todos.find((s) => s.id === servicoInicial));
-  const [passo, setPasso] = useState<Passo>(servico ? "horario" : "servico");
+  const [passo, setPasso] = useState<Passo>(servico ? depoisDoServico : "servico");
   const [slot, setSlot] = useState<Slot | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
@@ -64,7 +65,7 @@ function Modal({ catalogo, servicoInicial, fechar }: { catalogo: Categoria[]; se
     };
   }, [fechar]);
 
-  const voltar = passo === "horario" ? () => setPasso("servico") : passo === "dados" ? () => setPasso("horario") : null;
+  const voltar = passo === "horario" || passo === "pedido" ? () => setPasso("servico") : passo === "dados" ? () => setPasso("horario") : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-tinta/40 backdrop-blur-sm sm:items-center" onClick={fechar}>
@@ -86,14 +87,15 @@ function Modal({ catalogo, servicoInicial, fechar }: { catalogo: Categoria[]; se
           <button onClick={fechar} aria-label="Fechar" className="text-2xl leading-none text-tinta-suave hover:text-tinta">×</button>
         </header>
 
-        {modoDemo() && passo !== "feito" && (
+        {MARCACAO_AUTOMATICA && modoDemo() && passo !== "feito" && (
           <p className="bg-ouro-claro/30 px-6 py-2 text-xs text-tinta-suave">Modo demonstração: nenhuma marcação é gravada.</p>
         )}
 
         <div className="overflow-y-auto px-6 py-6">
           {passo === "servico" && (
-            <EscolherServico catalogo={catalogo} onEscolher={(s) => { setServico(s); setSlot(null); setPasso("horario"); }} />
+            <EscolherServico catalogo={catalogo} onEscolher={(s) => { setServico(s); setSlot(null); setPasso(depoisDoServico); }} />
           )}
+          {passo === "pedido" && servico && <PedidoWhatsApp servico={servico} />}
           {passo === "horario" && ocupado && (
             <p className="mb-4 text-sm text-red-800" role="alert">Esse horário acabou de ser ocupado. Escolha outro, por favor.</p>
           )}
@@ -287,6 +289,82 @@ function Feito({ servico, slot, fechar }: { servico: Servico; slot: Slot; fechar
         <a href="https://wa.me/message/FVJXJO2U6T2VD1" target="_blank" rel="noopener noreferrer" className="underline hover:text-tinta">Fale connosco por WhatsApp</a>.
       </p>
       <button onClick={fechar} className="btn btn-linha mt-8">Fechar</button>
+    </div>
+  );
+}
+
+const PERIODOS = ["Manhã", "Tarde", "Indiferente"] as const;
+
+// Marcação por WhatsApp: o cliente indica preferências e a mensagem segue já escrita.
+function PedidoWhatsApp({ servico }: { servico: Servico }) {
+  const dias = useMemo(() => {
+    const hoje = new Date();
+    const out: Date[] = [];
+    for (let i = 0; out.length < 14 && i < 21; i++) {
+      const d = new Date(hoje);
+      d.setDate(hoje.getDate() + i);
+      if (d.getDay() !== 0) out.push(d);
+    }
+    return out;
+  }, []);
+  const [dia, setDia] = useState<string | null>(null);
+  const [periodo, setPeriodo] = useState<(typeof PERIODOS)[number]>("Indiferente");
+  const [nome, setNome] = useState("");
+
+  const linhas = [`Olá! Gostaria de marcar: ${servico.nome}.`];
+  if (dia) linhas.push(`Dia preferido: ${dataLonga(`${dia}T12:00:00`)}.`);
+  if (periodo !== "Indiferente") linhas.push(`Período: ${periodo.toLowerCase()}.`);
+  if (nome.trim()) linhas.push(`Nome: ${nome.trim()}.`);
+  const href = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(linhas.join("\n"))}`;
+
+  return (
+    <div>
+      <p className="rotulo text-ouro-escuro">{servico.nome} · {preco(servico)}</p>
+      <h2 className="mb-2 mt-1 font-serif text-3xl font-light">Quando lhe dá jeito?</h2>
+      <p className="mb-6 text-sm text-tinta-suave">Envie o pedido por WhatsApp e confirmamos consigo o horário.</p>
+
+      <p className="rotulo mb-2 text-tinta-suave">Dia preferido (opcional)</p>
+      <div className="-mx-6 mb-6 flex gap-2 overflow-x-auto px-6 pb-2" role="listbox" aria-label="Dia preferido">
+        {dias.map((d) => {
+          const iso = diaISO(d);
+          const ativo = iso === dia;
+          return (
+            <button
+              key={iso}
+              role="option"
+              aria-selected={ativo}
+              onClick={() => setDia(ativo ? null : iso)}
+              className={`flex w-14 shrink-0 flex-col items-center border py-2 transition ${ativo ? "border-tinta bg-tinta text-creme" : "border-ouro/40 hover:border-tinta"}`}
+            >
+              <span className="text-[0.6rem] uppercase tracking-widest">{d.toLocaleDateString("pt-PT", { weekday: "long", timeZone: TZ }).slice(0, 3)}</span>
+              <span className="font-serif text-xl">{d.toLocaleDateString("pt-PT", { day: "numeric", timeZone: TZ })}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="rotulo mb-2 text-tinta-suave">Período</p>
+      <div className="mb-6 grid grid-cols-3 gap-2">
+        {PERIODOS.map((p) => (
+          <button
+            key={p}
+            onClick={() => setPeriodo(p)}
+            aria-pressed={p === periodo}
+            className={`border py-2 text-sm transition ${p === periodo ? "border-tinta bg-tinta text-creme" : "border-ouro/40 hover:border-tinta"}`}
+          >
+            {p}
+          </button>
+        ))}
+      </div>
+
+      <label className="mb-8 block">
+        <span className="rotulo text-tinta-suave">Nome (opcional)</span>
+        <input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" className="mt-1 w-full border-b border-tinta/30 bg-transparent py-2 outline-none focus:border-ouro-escuro" />
+      </label>
+
+      <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-cheio w-full">
+        Continuar no WhatsApp
+      </a>
     </div>
   );
 }

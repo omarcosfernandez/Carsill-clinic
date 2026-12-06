@@ -12,7 +12,7 @@ const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"
 
 export const metadata: Metadata = {
   title: "Carsill Clinic · Estética, unhas e bem-estar",
-  description: "Esteticista em Lisboa com 17 anos de experiência. Unhas de gel com naturalidade, tratamentos faciais e corporais. Marque online.",
+  description: "Esteticista em Lisboa com 17 anos de experiência. Unhas de gel com naturalidade, tratamentos faciais e corporais. Marque pelo WhatsApp.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

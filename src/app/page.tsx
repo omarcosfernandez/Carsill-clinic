@@ -1,3 +1,4 @@
+import { MARCACAO_AUTOMATICA } from "@/lib/agenda";
 import Link from "next/link";
 import { preco } from "@/data/catalogo";
 import { obterCatalogo } from "@/lib/catalogo-servidor";
@@ -79,8 +80,15 @@ export default async function Home() {
           <h2 className="mt-4 max-w-2xl font-serif text-4xl font-light md:text-5xl">17 anos de experiência, toda a atenção para si.</h2>
           <div className="mt-16 grid gap-12 md:grid-cols-3">
             {[
-              ["01", "Marque online", "Escolha tratamento, dia e hora. Sem chamadas nem esperas."],
-              ["02", "Horário garantido", "A marcação fica confirmada na hora, sem trocas de mensagens."],
+              ...(MARCACAO_AUTOMATICA
+                ? [
+                    ["01", "Marque online", "Escolha tratamento, dia e hora. Sem chamadas nem esperas."],
+                    ["02", "Horário garantido", "A marcação fica confirmada na hora, sem trocas de mensagens."],
+                  ]
+                : [
+                    ["01", "Escolha o tratamento", "Veja os tratamentos e os preços, e diga-nos o dia que prefere."],
+                    ["02", "Confirmamos por WhatsApp", "Respondemos pessoalmente com o horário que melhor lhe serve."],
+                  ]),
               ["03", "Venha relaxar", "Atendimento individual, sem pressa, do primeiro ao último minuto."],
             ].map(([n, t, d]) => (
               <div key={n}>

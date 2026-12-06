@@ -10,6 +10,11 @@ let client: SupabaseClient | null = null;
 export const supabase = () => (url && key ? (client ??= createClient(url, key)) : null);
 export const modoDemo = () => !supabase();
 
+// Como o cliente marca: "whatsapp" (por omissão) abre o WhatsApp da clínica com o pedido escrito,
+// e a profissional confirma à mão; "agenda" usa a marcação automática com horários livres.
+export const MARCACAO_AUTOMATICA = process.env.NEXT_PUBLIC_MARCACAO === "agenda";
+export const WHATSAPP_NUMERO = process.env.NEXT_PUBLIC_WHATSAPP ?? "351937056188";
+
 export type Slot = { staffId: string; inicio: string };
 
 export async function horariosLivres(servicoId: string, duracaoMin: number, dia: string): Promise<Slot[]> {
