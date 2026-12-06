@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-creme: #f2ede9;
+  --color-creme-escuro: #e9e1da;
+  --color-tinta: #2b2420;
+  --color-tinta-suave: #6b5f57;
+  --color-ouro: #c8955a;
+  --color-ouro-claro: #e6c391;
+  --color-ouro-escuro: #a8733f;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-creme);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+}
+
+.texto-ouro {
+  background: linear-gradient(100deg, var(--color-ouro-escuro), var(--color-ouro-claro) 45%, var(--color-ouro) 70%, var(--color-ouro-escuro));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rotulo {
+  font-size: 0.7rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.95rem 2rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+  cursor: pointer;
+}
+.btn-cheio { background: var(--color-tinta); color: var(--color-creme); }
+.btn-cheio:hover { background: var(--color-ouro-escuro); }
+.btn-linha { border: 1px solid var(--color-tinta); }
+.btn-linha:hover { background: var(--color-tinta); color: var(--color-creme); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+:focus-visible { outline: 2px solid var(--color-ouro-escuro); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .surgir { animation: surgir 0.9s ease-out both; }
+  @keyframes surgir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 }
