@@ -2,7 +2,7 @@
 -- Multi-clínica desde o início: toda tabela tem clinic_id.
 -- Fuso padrão: Europe/Lisbon. Horários guardados em timestamptz (UTC).
 
-create extension if not exists btree_gist;
+create extension if not exists btree_gist with schema extensions;
 
 -- ---------------------------------------------------------------
 -- Clínicas e equipa
