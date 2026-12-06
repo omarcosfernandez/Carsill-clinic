@@ -37,7 +37,7 @@ export function Rodape() {
           </div>
           <div className="text-sm leading-loose text-tinta-suave">
             <p className="rotulo mb-2 text-tinta">Horário</p>
-            <p>Segunda a sábado, 10h às 19h</p>
+            <p>Segunda a sábado, 8h às 19h</p>
             <p className="rotulo mb-2 mt-6 text-tinta">Morada</p>
             <a href={MAPA} target="_blank" rel="noopener noreferrer" className="hover:text-tinta">
               Av. Estados Unidos da América, 48B
@@ -47,7 +47,7 @@ export function Rodape() {
           </div>
           <div className="text-sm leading-loose text-tinta-suave">
             <p className="rotulo mb-2 text-tinta">Contacto</p>
-            <p><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="hover:text-tinta">WhatsApp</a></p>
+            <p><a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className="hover:text-tinta">WhatsApp 937 056 188</a></p>
             <p><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-tinta">@carsillclinic_</a></p>
           </div>
         </div>

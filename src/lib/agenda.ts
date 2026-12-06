@@ -52,12 +52,12 @@ export async function marcar(d: DadosMarcacao): Promise<void> {
   if (error) throw new Error(error.message.includes("slot_unavailable") ? "slot_unavailable" : error.message);
 }
 
-// Demo: seg. a sáb., 10h às 19h, intervalos de 15 min, com alguns horários "ocupados".
+// Demo: seg. a sáb., 8h às 19h, intervalos de 15 min, com alguns horários "ocupados".
 function slotsDemo(duracaoMin: number, dia: string): Slot[] {
   const d = new Date(`${dia}T00:00:00`);
   if (d.getDay() === 0) return [];
   const out: Slot[] = [];
-  for (let m = 10 * 60; m + duracaoMin <= 19 * 60; m += 15) {
+  for (let m = 8 * 60; m + duracaoMin <= 19 * 60; m += 15) {
     if ((m / 15 + d.getDate()) % 5 === 0) continue;
     const t = new Date(d);
     t.setHours(Math.floor(m / 60), m % 60);

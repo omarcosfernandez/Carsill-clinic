@@ -8,9 +8,9 @@ const out: string[] = [
   "insert into clinics (slug, name) values ('carsill', 'Carsill Clinic') on conflict (slug) do nothing;",
   "insert into staff (clinic_id, name) select id, 'Profissional' from clinics where slug = 'carsill'",
   "  and not exists (select 1 from staff s where s.clinic_id = clinics.id);",
-  "-- Horário provisório: seg. a sáb., 10h às 19h (CONFIRMAR)",
+  "-- Horário provisório: seg. a sáb., 8h às 19h (dias por confirmar)",
   "insert into working_hours (clinic_id, staff_id, weekday, start_time, end_time)",
-  "select s.clinic_id, s.id, d, '10:00', '19:00' from staff s join clinics c on c.id = s.clinic_id,",
+  "select s.clinic_id, s.id, d, '08:00', '19:00' from staff s join clinics c on c.id = s.clinic_id,",
   "  generate_series(1, 6) d where c.slug = 'carsill'",
   "  and not exists (select 1 from working_hours w where w.staff_id = s.id);",
 ];
