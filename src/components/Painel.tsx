@@ -27,12 +27,17 @@ export const usePainel = () => useContext(PainelCtx)!;
 export function Painel() {
   const sb = supabase();
   const [sessao, setSessao] = useState<Session | null | undefined>(undefined);
-  const [mudarPasse, setMudarPasse] = useState(false);
+  // Se chegou pelo link do email de recuperação, o endereço traz "type=recovery".
+  const [mudarPasse, setMudarPasse] = useState(() => typeof window !== "undefined" && window.location.hash.includes("type=recovery"));
 
   useEffect(() => {
     if (!sb) return;
     sb.auth.getSession().then(({ data }) => setSessao(data.session));
-    const { data } = sb.auth.onAuthStateChange((_e, s) => setSessao(s));
+    const { data } = sb.auth.onAuthStateChange((evento, s) => {
+      setSessao(s);
+      // Chegou pelo link do email "Esqueci a palavra-passe": pedir logo a nova.
+      if (evento === "PASSWORD_RECOVERY") setMudarPasse(true);
+    });
     return () => data.subscription.unsubscribe();
   }, [sb]);
 
@@ -64,6 +69,7 @@ export function Painel() {
 function Entrar() {
   const [erro, setErro] = useState<string | null>(null);
   const [aEntrar, setAEntrar] = useState(false);
+  const [modo, setModo] = useState<"entrar" | "esqueci" | "enviado">("entrar");
 
   async function entrar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -78,13 +84,42 @@ function Entrar() {
     setAEntrar(false);
   }
 
+  async function pedirLink(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setAEntrar(true);
+    setErro(null);
+    const { error } = await supabase()!.auth.resetPasswordForEmail(String(f.get("email")).trim(), {
+      redirectTo: `${window.location.origin}/painel`,
+    });
+    setAEntrar(false);
+    if (error) return setErro("Não foi possível enviar o email. Tente daqui a uma hora.");
+    setModo("enviado");
+  }
+
+  if (modo === "enviado") {
+    return (
+      <div className="mx-auto max-w-sm space-y-5 px-6 py-16">
+        <h1 className="font-serif text-4xl font-light">Verifique o email</h1>
+        <p className="text-tinta-suave">Se este email tiver acesso ao painel, vai receber um link para definir a palavra-passe. Abra-o neste aparelho.</p>
+        <button onClick={() => setModo("entrar")} className="text-sm text-tinta-suave underline">Voltar</button>
+      </div>
+    );
+  }
+
   return (
-    <form onSubmit={entrar} className="mx-auto max-w-sm space-y-5 px-6 py-16">
-      <h1 className="font-serif text-4xl font-light">Entrar</h1>
+    <form onSubmit={modo === "entrar" ? entrar : pedirLink} className="mx-auto max-w-sm space-y-5 px-6 py-16">
+      <h1 className="font-serif text-4xl font-light">{modo === "entrar" ? "Entrar" : "Nova palavra-passe"}</h1>
+      {modo === "esqueci" && <p className="text-sm text-tinta-suave">Indique o seu email e enviamos um link para definir a palavra-passe.</p>}
       <Campo rotulo="Email" name="email" type="email" autoComplete="email" required />
-      <Campo rotulo="Palavra-passe" name="password" type="password" autoComplete="current-password" required />
+      {modo === "entrar" && <Campo rotulo="Palavra-passe" name="password" type="password" autoComplete="current-password" required />}
       {erro && <p className="text-sm text-red-800" role="alert">{erro}</p>}
-      <button type="submit" disabled={aEntrar} className="btn btn-cheio w-full">{aEntrar ? "A entrar…" : "Entrar"}</button>
+      <button type="submit" disabled={aEntrar} className="btn btn-cheio w-full">
+        {modo === "entrar" ? (aEntrar ? "A entrar…" : "Entrar") : aEntrar ? "A enviar…" : "Enviar link"}
+      </button>
+      <button type="button" onClick={() => { setErro(null); setModo(modo === "entrar" ? "esqueci" : "entrar"); }} className="block w-full text-center text-sm text-tinta-suave underline">
+        {modo === "entrar" ? "Esqueci a palavra-passe" : "Voltar a entrar"}
+      </button>
     </form>
   );
 }
@@ -104,6 +139,7 @@ function MudarPalavraPasse({ fechar }: { fechar: () => void }) {
   }
   return (
     <form onSubmit={gravar} className="mx-auto grid max-w-4xl gap-5 border-b border-ouro/20 px-6 py-6 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <p className="rotulo text-ouro-escuro sm:col-span-3">Definir nova palavra-passe</p>
       <Campo rotulo="Nova palavra-passe" name="nova" type="password" autoComplete="new-password" required />
       <Campo rotulo="Repetir" name="repetir" type="password" autoComplete="new-password" required />
       <button type="submit" className="btn btn-cheio !px-5 !py-3">Gravar</button>
