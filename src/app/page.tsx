@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { preco } from "@/data/catalogo";
 import { obterCatalogo } from "@/lib/catalogo-servidor";
 import { BotaoMarcar, ReservaProvider } from "@/components/Reserva";
+import { Logo, Simbolo } from "@/components/Marca";
 
 // Contactos provisórios: substituir pelos reais.
 const INSTAGRAM = "https://instagram.com/";
@@ -15,7 +15,7 @@ export default async function Home() {
       <header className="sticky top-0 z-40 border-b border-ouro/20 bg-creme/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <a href="#" className="flex items-center gap-3" aria-label="Carsill Clinic, início">
-            <Image src="/brand/simbolo.webp" alt="" width={22} height={26} />
+            <Simbolo className="h-7 w-auto" />
             <span className="font-serif text-2xl font-light tracking-wide texto-ouro">Carsill</span>
           </a>
           <nav className="hidden gap-10 md:flex">
@@ -46,7 +46,7 @@ export default async function Home() {
           </div>
           <div className="relative mx-auto w-64 md:w-80">
             <div className="absolute inset-0 -z-10 scale-125 rounded-full bg-creme-escuro" />
-            <Image src="/brand/logo.webp" alt="Carsill Clinic" width={380} height={462} priority />
+            <Logo className="py-10 text-[11px] md:text-[13px]" />
           </div>
         </section>
 
@@ -108,7 +108,7 @@ export default async function Home() {
         {/* CTA final */}
         <section className="bg-tinta text-creme">
           <div className="mx-auto flex max-w-6xl flex-col items-center px-6 py-24 text-center">
-            <Image src="/brand/simbolo.webp" alt="" width={44} height={52} className="opacity-90" />
+            <Simbolo className="h-14 w-auto" />
             <h2 className="mt-8 font-serif text-4xl font-light md:text-5xl">Reserve o seu momento.</h2>
             <BotaoMarcar className="btn mt-10 bg-ouro text-tinta hover:bg-ouro-claro">Marcar agora</BotaoMarcar>
           </div>

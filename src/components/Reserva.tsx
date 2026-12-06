@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { preco, type Categoria, type Servico } from "@/data/catalogo";
+import { Simbolo } from "@/components/Marca";
 import { horariosLivres, marcar, modoDemo, type Slot } from "@/lib/agenda";
 
 type Ctx = { abrir: (servicoId?: string) => void };
@@ -275,7 +275,7 @@ function Campo({ nome, rotulo, ...rest }: { nome: string; rotulo: string } & Rea
 function Feito({ servico, slot, fechar }: { servico: Servico; slot: Slot; fechar: () => void }) {
   return (
     <div className="py-6 text-center">
-      <Image src="/brand/simbolo.webp" alt="" width={68} height={80} className="mx-auto mb-6" />
+      <Simbolo className="mx-auto mb-6 h-20 w-auto" />
       <h2 className="font-serif text-4xl font-light">Até breve</h2>
       <p className="mt-4 text-tinta-suave">
         {servico.nome}
