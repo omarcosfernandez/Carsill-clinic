@@ -6,6 +6,7 @@ import { Logo, Simbolo } from "@/components/Marca";
 // Contactos provisórios: substituir pelos reais.
 const INSTAGRAM = "https://instagram.com/";
 const WHATSAPP = "https://wa.me/";
+const MAPA = "https://www.google.com/maps/search/?api=1&query=Av.+Estados+Unidos+da+Am%C3%A9rica+48B,+1700-165+Lisboa";
 
 export default async function Home() {
   const catalogo = await obterCatalogo();
@@ -124,7 +125,12 @@ export default async function Home() {
           <div className="text-sm leading-loose text-tinta-suave">
             <p className="rotulo mb-2 text-tinta">Horário</p>
             <p>Segunda a sábado, 10h às 19h</p>
-            <p>Morada a confirmar</p>
+            <p className="rotulo mb-2 mt-6 text-tinta">Morada</p>
+            <a href={MAPA} target="_blank" rel="noopener noreferrer" className="hover:text-tinta">
+              Av. Estados Unidos da América, 48B
+              <br />
+              1700-165 Lisboa
+            </a>
           </div>
           <div className="text-sm leading-loose text-tinta-suave">
             <p className="rotulo mb-2 text-tinta">Contacto</p>
