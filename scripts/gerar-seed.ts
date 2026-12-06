@@ -21,11 +21,12 @@ catalogo.forEach((cat, ci) => {
   );
   cat.servicos.forEach((s, si) => {
     out.push(
-      `insert into services (clinic_id, category_id, slug, name, duration_min, price_cents, starting_at, bookable, position)`,
-      `select c.id, sc.id, ${q(s.id)}, ${q(s.nome)}, ${s.duracaoMin}, ${s.precoCents ?? "null"}, ${!!s.aPartirDe}, ${s.reservavel !== false}, ${si}`,
+      `insert into services (clinic_id, category_id, slug, name, duration_min, price_cents, starting_at, bookable, position, return_after_days)`,
+      `select c.id, sc.id, ${q(s.id)}, ${q(s.nome)}, ${s.duracaoMin}, ${s.precoCents ?? "null"}, ${!!s.aPartirDe}, ${s.reservavel !== false}, ${si}, ${s.retornoDias ?? "null"}`,
       `from clinics c join service_categories sc on sc.clinic_id = c.id and sc.name = ${q(cat.nome)} where c.slug = 'carsill'`,
       `on conflict (clinic_id, slug) do update set name = excluded.name, duration_min = excluded.duration_min,`,
-      `  price_cents = excluded.price_cents, starting_at = excluded.starting_at, bookable = excluded.bookable, position = excluded.position;`,
+      `  price_cents = excluded.price_cents, starting_at = excluded.starting_at, bookable = excluded.bookable, position = excluded.position,`,
+      `  return_after_days = excluded.return_after_days;`,
     );
   });
 });
