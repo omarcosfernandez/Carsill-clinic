@@ -46,7 +46,7 @@ export default async function Home() {
           </div>
           <div className="relative mx-auto w-64 md:w-80">
             <div className="absolute inset-0 -z-10 scale-125 rounded-full bg-creme-escuro" />
-            <Image src="/brand/logo.webp" alt="Carsill Clinic" width={560} height={680} priority />
+            <Image src="/brand/logo.webp" alt="Carsill Clinic" width={380} height={462} priority />
           </div>
         </section>
 
