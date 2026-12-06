@@ -36,9 +36,9 @@ export const catalogo: Categoria[] = [
     id: "faciais",
     nome: "Tratamentos faciais",
     servicos: [
-      { id: "sobrancelhas", slug: "sobrancelhas", nome: "Sobrancelhas", duracaoMin: 90, precoCents: 1500 },
+      { id: "sobrancelhas", slug: "sobrancelhas", nome: "Sobrancelhas", duracaoMin: 30, precoCents: 1500 },
       { id: "brow-lamination", slug: "brow-lamination", nome: "Brow lamination", duracaoMin: 90, precoCents: 4500 },
-      { id: "buco", slug: "buco", nome: "Buço", duracaoMin: 90, precoCents: 600 },
+      { id: "buco", slug: "buco", nome: "Buço", duracaoMin: 30, precoCents: 600 },
       { id: "henna", slug: "henna", nome: "Henna", duracaoMin: 90, precoCents: 1500 },
       { id: "limpeza-pele", slug: "limpeza-pele", nome: "Limpeza de pele", duracaoMin: 90, precoCents: 5000, aPartirDe: true },
     ],

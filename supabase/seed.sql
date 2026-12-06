@@ -62,7 +62,7 @@ on conflict (clinic_id, slug) do update set name = excluded.name, duration_min =
 insert into service_categories (clinic_id, name, position) select id, 'Tratamentos faciais', 1 from clinics where slug = 'carsill'
   and not exists (select 1 from service_categories x where x.clinic_id = clinics.id and x.name = 'Tratamentos faciais');
 insert into services (clinic_id, category_id, slug, name, duration_min, price_cents, starting_at, bookable, position)
-select c.id, sc.id, 'sobrancelhas', 'Sobrancelhas', 90, 1500, false, true, 0
+select c.id, sc.id, 'sobrancelhas', 'Sobrancelhas', 30, 1500, false, true, 0
 from clinics c join service_categories sc on sc.clinic_id = c.id and sc.name = 'Tratamentos faciais' where c.slug = 'carsill'
 on conflict (clinic_id, slug) do update set name = excluded.name, duration_min = excluded.duration_min,
   price_cents = excluded.price_cents, starting_at = excluded.starting_at, bookable = excluded.bookable, position = excluded.position;
@@ -72,7 +72,7 @@ from clinics c join service_categories sc on sc.clinic_id = c.id and sc.name = '
 on conflict (clinic_id, slug) do update set name = excluded.name, duration_min = excluded.duration_min,
   price_cents = excluded.price_cents, starting_at = excluded.starting_at, bookable = excluded.bookable, position = excluded.position;
 insert into services (clinic_id, category_id, slug, name, duration_min, price_cents, starting_at, bookable, position)
-select c.id, sc.id, 'buco', 'Buço', 90, 600, false, true, 2
+select c.id, sc.id, 'buco', 'Buço', 30, 600, false, true, 2
 from clinics c join service_categories sc on sc.clinic_id = c.id and sc.name = 'Tratamentos faciais' where c.slug = 'carsill'
 on conflict (clinic_id, slug) do update set name = excluded.name, duration_min = excluded.duration_min,
   price_cents = excluded.price_cents, starting_at = excluded.starting_at, bookable = excluded.bookable, position = excluded.position;
