@@ -4,7 +4,7 @@ import { BotaoMarcar, ReservaProvider } from "@/components/Reserva";
 import { Logo, Simbolo } from "@/components/Marca";
 
 // Contactos provisórios: substituir pelos reais.
-const INSTAGRAM = "https://instagram.com/";
+const INSTAGRAM = "https://www.instagram.com/carsillclinic_/";
 const WHATSAPP = "https://wa.me/";
 const MAPA = "https://www.google.com/maps/search/?api=1&query=Av.+Estados+Unidos+da+Am%C3%A9rica+48B,+1700-165+Lisboa";
 
@@ -135,7 +135,7 @@ export default async function Home() {
           <div className="text-sm leading-loose text-tinta-suave">
             <p className="rotulo mb-2 text-tinta">Contacto</p>
             <p><a href={WHATSAPP} className="hover:text-tinta">WhatsApp</a></p>
-            <p><a href={INSTAGRAM} className="hover:text-tinta">Instagram</a></p>
+            <p><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-tinta">@carsillclinic_</a></p>
           </div>
         </div>
         <p className="mt-16 text-xs text-tinta-suave">© 2026 Carsill Clinic</p>
