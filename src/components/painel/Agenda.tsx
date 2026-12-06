@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/agenda";
 import { usePainel } from "@/components/Painel";
+import { Etiqueta, type Factos } from "@/components/painel/fiabilidade";
 import {
   Campo, Erro, ESTADOS, METODOS, classeInput, diaLisboa, euros, horaLisboa, lerPeriodo, linkWhatsApp,
   lisboaParaISO, nomeMetodo, normalizarTelefone, somaDias, tituloDia, type Servico,
@@ -21,6 +22,8 @@ type Marcacao = {
   notas: string | null;
   pago: number | null;
   metodo: string | null;
+  quem: string | null;
+  tarde: boolean;
 };
 
 export function Agenda() {
@@ -29,6 +32,7 @@ export function Agenda() {
   const hoje = useMemo(() => diaLisboa(new Date()), []);
   const [inicioSemana, setInicioSemana] = useState(hoje);
   const [marcacoes, setMarcacoes] = useState<Marcacao[] | null>(null);
+  const [factos, setFactos] = useState<Record<string, Factos>>({});
   const [erro, setErro] = useState(false);
   const [formAberto, setFormAberto] = useState(false);
   const [versao, setVersao] = useState(0);
@@ -39,9 +43,8 @@ export function Agenda() {
     const de = lisboaParaISO(inicioSemana, "00:00");
     const ate = lisboaParaISO(somaDias(inicioSemana, 7), "00:00");
     sb.from("appointments")
-      .select("id, period, status, notes, price_cents, payment_method, services(name, price_cents), clients(id, name, phone)")
+      .select("id, period, status, notes, price_cents, payment_method, cancelled_by, late_cancel, services(name, price_cents), clients(id, name, phone)")
       .eq("clinic_id", clinica)
-      .neq("status", "cancelled")
       .overlaps("period", `[${de},${ate})`)
       .then(({ data, error }) => {
         if (!vivo) return;
@@ -62,9 +65,15 @@ export function Agenda() {
             notas: a.notes,
             pago: a.price_cents,
             metodo: a.payment_method,
+            quem: a.cancelled_by,
+            tarde: a.late_cancel,
           };
         });
         setMarcacoes(lista.sort((a, b) => a.inicio.getTime() - b.inicio.getTime()));
+        const ids = [...new Set(lista.map((m) => m.clienteId).filter(Boolean))];
+        if (ids.length)
+          sb.from("client_overview").select("id, visits, no_shows_6m, late_cancels_6m, cancels_6m").in("id", ids)
+            .then(({ data: f }) => vivo && setFactos(Object.fromEntries((f ?? []).map((x) => [x.id, x as Factos]))));
       });
     return () => { vivo = false; };
   }, [sb, clinica, inicioSemana, versao]);
@@ -117,7 +126,7 @@ export function Agenda() {
               <p className="mt-2 text-sm text-tinta-suave/70">Sem marcações.</p>
             ) : (
               <ul className="mt-2 divide-y divide-ouro/20">
-                {doDia.map((m) => <Linha key={m.id} m={m} atualizar={(c) => atualizar(m.id, c)} />)}
+                {doDia.map((m) => <Linha key={m.id} m={m} factos={factos[m.clienteId]} atualizar={(c) => atualizar(m.id, c)} />)}
               </ul>
             )}
           </section>
@@ -127,40 +136,59 @@ export function Agenda() {
   );
 }
 
-function Linha({ m, atualizar }: { m: Marcacao; atualizar: (campos: Record<string, unknown>) => void }) {
+function Linha({ m, factos, atualizar }: { m: Marcacao; factos?: Factos; atualizar: (campos: Record<string, unknown>) => void }) {
   const { abrirCliente } = usePainel();
   const [acao, setAcao] = useState<null | "concluir" | "cancelar">(null);
   const ativa = m.estado === "booked" || m.estado === "confirmed";
 
   return (
-    <li className={`py-3 ${m.estado === "no_show" ? "opacity-60" : ""}`}>
+    <li className={`py-3 ${m.estado === "no_show" || m.estado === "cancelled" ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="w-28 shrink-0 font-serif text-xl">{horaLisboa(m.inicio)}–{horaLisboa(m.fim)}</span>
         <span className="min-w-0 flex-1">
           <button onClick={() => abrirCliente(m.clienteId)} className="text-left hover:text-ouro-escuro">
             <span className="underline decoration-ouro/40 underline-offset-4">{m.cliente}</span> · {m.servico}
           </button>
+          {factos && <span className="ml-2"><Etiqueta factos={factos} /></span>}
           <a href={linkWhatsApp(m.telefone)} target="_blank" rel="noopener noreferrer" className="block text-sm text-tinta-suave underline hover:text-tinta">{m.telefone}</a>
           {m.notas && <span className="block text-sm text-tinta-suave">{m.notas}</span>}
           {m.estado === "done" && <span className="block text-sm text-ouro-escuro">Concluída · {euros(m.pago)} · {nomeMetodo(m.metodo)}</span>}
           {m.estado === "no_show" && <span className="block text-sm text-red-800">Faltou</span>}
+          {m.estado === "cancelled" && (
+            <span className="block text-sm text-red-800">
+              Cancelada{m.quem && ` pela ${m.quem === "cliente" ? "cliente" : "clínica"}`}{m.tarde && ", em cima da hora"}
+            </span>
+          )}
         </span>
         {ativa && acao === null && (
           <span className="flex gap-4">
             <button onClick={() => setAcao("concluir")} className="rotulo text-ouro-escuro hover:text-tinta">Concluir</button>
             <button onClick={() => atualizar({ status: "no_show" })} className="rotulo text-tinta-suave hover:text-red-800">Faltou</button>
-            <button onClick={() => setAcao("cancelar")} className="rotulo text-tinta-suave hover:text-red-800">Cancelar</button>
+            <button onClick={() => setAcao("cancelar")} className="rotulo text-tinta-suave hover:text-red-800">Cancelou</button>
           </span>
         )}
         {!ativa && (
-          <button onClick={() => atualizar({ status: "confirmed", price_cents: null, payment_method: null, paid_at: null })} className="rotulo text-tinta-suave hover:text-tinta" title={`Estado atual: ${ESTADOS[m.estado]}`}>
+          <button onClick={() => atualizar({ status: "confirmed", price_cents: null, payment_method: null, paid_at: null, cancelled_by: null, late_cancel: false, cancelled_at: null })} className="rotulo text-tinta-suave hover:text-tinta" title={`Estado atual: ${ESTADOS[m.estado]}`}>
             Desfazer
           </button>
         )}
         {acao === "cancelar" && (
-          <span className="flex gap-3 text-sm">
-            <button onClick={() => atualizar({ status: "cancelled" })} className="text-red-800 underline">Sim, cancelar</button>
-            <button onClick={() => setAcao(null)} className="text-tinta-suave underline">Não</button>
+          <span className="flex w-full flex-wrap gap-x-4 gap-y-2 text-sm sm:w-auto">
+            <span className="text-tinta-suave">Quem cancelou?</span>
+            {([
+              ["Cliente, com antecedência", "cliente", false],
+              ["Cliente, em cima da hora (menos de 24h)", "cliente", true],
+              ["A clínica", "clinica", false],
+            ] as const).map(([rotulo, quem, tarde]) => (
+              <button
+                key={rotulo}
+                onClick={() => { setAcao(null); atualizar({ status: "cancelled", cancelled_by: quem, late_cancel: tarde, cancelled_at: new Date().toISOString() }); }}
+                className="text-red-800 underline"
+              >
+                {rotulo}
+              </button>
+            ))}
+            <button onClick={() => setAcao(null)} className="text-tinta-suave underline">Voltar</button>
           </span>
         )}
       </div>

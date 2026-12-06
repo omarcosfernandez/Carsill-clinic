@@ -48,11 +48,11 @@ export function Painel() {
           <div className="flex items-center gap-3">
             <Simbolo className="h-7 w-auto" />
             <span className="font-serif text-2xl font-light texto-ouro">Carsill</span>
-            <span className="rotulo ml-2 text-tinta-suave">Painel</span>
+            <span className="rotulo ml-2 hidden text-tinta-suave sm:inline">Painel</span>
           </div>
           {sessao && (
             <span className="flex gap-5">
-              <button onClick={() => setMudarPasse((v) => !v)} className="rotulo text-tinta-suave hover:text-tinta">Palavra-passe</button>
+              <button onClick={() => setMudarPasse((v) => !v)} className="rotulo whitespace-nowrap text-tinta-suave hover:text-tinta">Palavra-passe</button>
               <button onClick={() => sb?.auth.signOut()} className="rotulo text-tinta-suave hover:text-tinta">Sair</button>
             </span>
           )}

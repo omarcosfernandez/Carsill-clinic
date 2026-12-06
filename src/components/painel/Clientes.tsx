@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/agenda";
 import { usePainel } from "@/components/Painel";
+import { Etiqueta, REGRAS } from "@/components/painel/fiabilidade";
 import {
   Campo, Erro, ESTADOS, classeInput, dataCurta, euros, lerInstante, lerPeriodo, linkWhatsApp, nomeMetodo, normalizarTelefone,
 } from "@/components/painel/util";
@@ -23,6 +24,10 @@ export type ResumoCliente = {
   last_service: string | null;
   return_due: string | null;
   last_contacted_at: string | null;
+  no_shows_6m: number;
+  late_cancels_6m: number;
+  cancels_6m: number;
+  visits_6m: number;
 };
 
 const dataOuTraco = (t: string | null) => (t ? dataCurta(lerInstante(t)) : "—");
@@ -74,6 +79,7 @@ export function Clientes({ selecionado, onSelecionar }: { selecionado: string | 
             <button onClick={() => onSelecionar(c.id)} className="flex w-full flex-wrap items-baseline justify-between gap-x-4 py-3 text-left hover:text-ouro-escuro">
               <span>
                 <span className="font-serif text-xl">{c.name}</span>
+                <span className="ml-3"><Etiqueta factos={c} /></span>
                 <span className="ml-3 text-sm text-tinta-suave">{c.phone}</span>
               </span>
               <span className="text-sm text-tinta-suave">
@@ -87,7 +93,7 @@ export function Clientes({ selecionado, onSelecionar }: { selecionado: string | 
   );
 }
 
-type Historico = { id: string; inicio: Date; estado: string; servico: string; pago: number | null; metodo: string | null };
+type Historico = { id: string; inicio: Date; estado: string; servico: string; pago: number | null; metodo: string | null; quem: string | null; tarde: boolean };
 
 function Ficha({ c, voltar, onGravada }: { c: ResumoCliente; voltar: () => void; onGravada: () => void }) {
   const sb = supabase()!;
@@ -95,7 +101,7 @@ function Ficha({ c, voltar, onGravada }: { c: ResumoCliente; voltar: () => void;
   const [estado, setEstado] = useState<"" | "a gravar" | "gravado" | "erro" | "telefone">("");
 
   useEffect(() => {
-    sb.from("appointments").select("id, period, status, price_cents, payment_method, services(name)").eq("client_id", c.id)
+    sb.from("appointments").select("id, period, status, price_cents, payment_method, cancelled_by, late_cancel, services(name)").eq("client_id", c.id)
       .then(({ data }) => {
         const h = (data ?? []).map((a) => ({
           id: a.id,
@@ -104,6 +110,8 @@ function Ficha({ c, voltar, onGravada }: { c: ResumoCliente; voltar: () => void;
           servico: (a.services as unknown as { name: string } | null)?.name ?? "",
           pago: a.price_cents,
           metodo: a.payment_method,
+          quem: a.cancelled_by,
+          tarde: a.late_cancel,
         }));
         setHistorico(h.sort((a, b) => b.inicio.getTime() - a.inicio.getTime()));
       });
@@ -136,6 +144,12 @@ function Ficha({ c, voltar, onGravada }: { c: ResumoCliente; voltar: () => void;
         <h1 className="font-serif text-4xl font-light">{c.name}</h1>
         <a href={linkWhatsApp(c.phone)} target="_blank" rel="noopener noreferrer" className="btn btn-linha !px-5 !py-3">WhatsApp</a>
       </div>
+      <div className="mt-3"><Etiqueta factos={c} detalhe /></div>
+      <details className="mt-2 text-xs text-tinta-suave">
+        <summary className="cursor-pointer">Como é calculada</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5">{REGRAS.map((r) => <li key={r}>{r}</li>)}</ul>
+        <p className="mt-2">Classificação interna. Só conta o que foi registado no painel. A cliente tem direito a ver os dados que guardamos sobre ela (RGPD).</p>
+      </details>
 
       <dl className="mt-8 grid grid-cols-2 gap-6 border-y border-ouro/30 py-6 sm:grid-cols-4">
         {[
@@ -185,6 +199,7 @@ function Ficha({ c, voltar, onGravada }: { c: ResumoCliente; voltar: () => void;
             <span><span className="font-serif text-lg">{dataCurta(h.inicio)}</span> · {h.servico}</span>
             <span className="text-tinta-suave">
               {ESTADOS[h.estado]}{h.estado === "done" && ` · ${euros(h.pago)} · ${nomeMetodo(h.metodo)}`}
+              {h.estado === "cancelled" && h.quem && ` pela ${h.quem === "cliente" ? "cliente" : "clínica"}${h.tarde ? ", em cima da hora" : ""}`}
             </span>
           </li>
         ))}
