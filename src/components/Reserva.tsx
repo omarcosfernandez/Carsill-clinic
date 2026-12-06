@@ -282,7 +282,10 @@ function Feito({ servico, slot, fechar }: { servico: Servico; slot: Slot; fechar
         <br />
         {dataLonga(slot.inicio)}, às {hora(slot.inicio)}
       </p>
-      <p className="mt-4 text-xs text-tinta-suave">Precisa de remarcar? Fale connosco por WhatsApp.</p>
+      <p className="mt-4 text-xs text-tinta-suave">
+        Precisa de remarcar?{" "}
+        <a href="https://wa.me/message/FVJXJO2U6T2VD1" target="_blank" rel="noopener noreferrer" className="underline hover:text-tinta">Fale connosco por WhatsApp</a>.
+      </p>
       <button onClick={fechar} className="btn btn-linha mt-8">Fechar</button>
     </div>
   );
