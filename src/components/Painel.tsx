@@ -27,6 +27,7 @@ export const usePainel = () => useContext(PainelCtx)!;
 export function Painel() {
   const sb = supabase();
   const [sessao, setSessao] = useState<Session | null | undefined>(undefined);
+  const [mudarPasse, setMudarPasse] = useState(false);
 
   useEffect(() => {
     if (!sb) return;
@@ -45,12 +46,16 @@ export function Painel() {
             <span className="rotulo ml-2 text-tinta-suave">Painel</span>
           </div>
           {sessao && (
-            <button onClick={() => sb?.auth.signOut()} className="rotulo text-tinta-suave hover:text-tinta">Sair</button>
+            <span className="flex gap-5">
+              <button onClick={() => setMudarPasse((v) => !v)} className="rotulo text-tinta-suave hover:text-tinta">Palavra-passe</button>
+              <button onClick={() => sb?.auth.signOut()} className="rotulo text-tinta-suave hover:text-tinta">Sair</button>
+            </span>
           )}
         </div>
       </header>
       {!sb && <p className="mx-auto max-w-4xl px-6 py-10 text-tinta-suave">O painel precisa da base de dados configurada.</p>}
       {sb && sessao === null && <Entrar />}
+      {sb && sessao && mudarPasse && <MudarPalavraPasse fechar={() => setMudarPasse(false)} />}
       {sb && sessao && <Area />}
     </div>
   );
@@ -80,6 +85,29 @@ function Entrar() {
       <Campo rotulo="Palavra-passe" name="password" type="password" autoComplete="current-password" required />
       {erro && <p className="text-sm text-red-800" role="alert">{erro}</p>}
       <button type="submit" disabled={aEntrar} className="btn btn-cheio w-full">{aEntrar ? "A entrar…" : "Entrar"}</button>
+    </form>
+  );
+}
+
+function MudarPalavraPasse({ fechar }: { fechar: () => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  async function gravar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const nova = String(f.get("nova"));
+    if (nova.length < 8) return setMsg("Use pelo menos 8 caracteres.");
+    if (nova !== String(f.get("repetir"))) return setMsg("As duas palavras-passe não coincidem.");
+    const { error } = await supabase()!.auth.updateUser({ password: nova });
+    if (error) return setMsg("Não foi possível mudar. Tente de novo.");
+    setMsg(null);
+    fechar();
+  }
+  return (
+    <form onSubmit={gravar} className="mx-auto grid max-w-4xl gap-5 border-b border-ouro/20 px-6 py-6 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <Campo rotulo="Nova palavra-passe" name="nova" type="password" autoComplete="new-password" required />
+      <Campo rotulo="Repetir" name="repetir" type="password" autoComplete="new-password" required />
+      <button type="submit" className="btn btn-cheio !px-5 !py-3">Gravar</button>
+      {msg && <p className="text-sm text-red-800 sm:col-span-3" role="alert">{msg}</p>}
     </form>
   );
 }
