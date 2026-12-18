@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/agenda";
 import { usePainel } from "@/components/Painel";
 import { Etiqueta, REGRAS } from "@/components/painel/fiabilidade";
+import { CartaoFicha, ApagarCliente } from "@/components/painel/CartaoFicha";
 import {
   Campo, Erro, ESTADOS, classeInput, dataCurta, euros, lerInstante, lerPeriodo, linkWhatsApp, nomeMetodo, normalizarTelefone,
 } from "@/components/painel/util";
@@ -54,7 +55,7 @@ export function Clientes({ selecionado, onSelecionar }: { selecionado: string | 
 
   const atual = lista?.find((c) => c.id === selecionado);
   if (selecionado && atual) {
-    return <Ficha c={atual} voltar={() => onSelecionar(null)} onGravada={() => setVersao((v) => v + 1)} />;
+    return <Ficha c={atual} voltar={() => onSelecionar(null)} onGravada={() => setVersao((v) => v + 1)} onApagada={() => { onSelecionar(null); setVersao((v) => v + 1); }} />;
   }
 
   return (
@@ -95,7 +96,7 @@ export function Clientes({ selecionado, onSelecionar }: { selecionado: string | 
 
 type Historico = { id: string; inicio: Date; estado: string; servico: string; pago: number | null; metodo: string | null; quem: string | null; tarde: boolean };
 
-function Ficha({ c, voltar, onGravada }: { c: ResumoCliente; voltar: () => void; onGravada: () => void }) {
+function Ficha({ c, voltar, onGravada, onApagada }: { c: ResumoCliente; voltar: () => void; onGravada: () => void; onApagada: () => void }) {
   const sb = supabase()!;
   const [historico, setHistorico] = useState<Historico[] | null>(null);
   const [estado, setEstado] = useState<"" | "a gravar" | "gravado" | "erro" | "telefone">("");
@@ -190,6 +191,8 @@ function Ficha({ c, voltar, onGravada }: { c: ResumoCliente; voltar: () => void;
         </div>
       </form>
 
+      <CartaoFicha clienteId={c.id} nome={c.name} telefone={c.phone} />
+
       <h2 className="rotulo mt-12 text-ouro-escuro">Histórico</h2>
       {historico === null && <p className="mt-2 text-tinta-suave">A carregar…</p>}
       {historico?.length === 0 && <p className="mt-2 text-sm text-tinta-suave">Sem marcações.</p>}
@@ -204,6 +207,8 @@ function Ficha({ c, voltar, onGravada }: { c: ResumoCliente; voltar: () => void;
           </li>
         ))}
       </ul>
+
+      <ApagarCliente clienteId={c.id} nome={c.name} onApagada={onApagada} />
     </div>
   );
 }

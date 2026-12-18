@@ -84,3 +84,6 @@ export function Campo({ rotulo, className, ...rest }: { rotulo: string } & React
 export function Erro({ children }: { children: React.ReactNode }) {
   return <p className="mt-4 text-sm text-red-800" role="alert">{children}</p>;
 }
+
+// dd/mm/aaaa no fuso de Lisboa
+export const dataNumerica = (d: Date) => d.toLocaleDateString("pt-PT", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" });

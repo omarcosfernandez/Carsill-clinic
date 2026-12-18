@@ -51,7 +51,11 @@ export function Rodape() {
             <p><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="hover:text-tinta">@carsillclinic_</a></p>
           </div>
         </div>
-        <p className="mt-16 text-xs text-tinta-suave">© 2026 Carsill Clinic</p>
+        <p className="mt-16 flex flex-wrap gap-x-6 gap-y-2 text-xs text-tinta-suave">
+          <span>© 2026 Carsill Clinic</span>
+          <Link href="/aderir" className="hover:text-tinta">Cartão de cliente</Link>
+          <Link href="/privacidade" className="hover:text-tinta">Privacidade</Link>
+        </p>
       </footer>
 
       <a

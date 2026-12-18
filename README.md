@@ -4,6 +4,10 @@ Site com agendamento online da Carsill Clinic (estética, Portugal). Primeira et
 que vai incluir lembretes por WhatsApp, mini-CRM e agente de IA. Preparado para várias clínicas
 (`clinic_id` em todas as tabelas).
 
+## Cartão de cliente
+
+Ver [docs/cartao-de-cliente.md](docs/cartao-de-cliente.md): como a equipa usa, as regras, a segurança e como publicar.
+
 ## Correr localmente
 
 ```bash

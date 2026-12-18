@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test src/lib/*.test.ts",
-    "test:regras": "psql ${DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres} -tAq -f supabase/tests/cartao.sql"
+    "test:regras": "psql ${DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres} -tAq -f supabase/tests/cartao.sql",
+    "cartaz": "node scripts/gerar-cartaz.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

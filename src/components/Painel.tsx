@@ -11,13 +11,17 @@ import { Agenda } from "@/components/painel/Agenda";
 import { Clientes } from "@/components/painel/Clientes";
 import { Contactar } from "@/components/painel/Contactar";
 import { Financeiro } from "@/components/painel/Financeiro";
+import { CartaoPainel } from "@/components/painel/CartaoPainel";
+import { RegrasCartao } from "@/components/painel/RegrasCartao";
 
-type Aba = "agenda" | "clientes" | "contactar" | "financeiro";
+type Aba = "agenda" | "clientes" | "contactar" | "financeiro" | "cartao" | "regras";
 const ABAS: [Aba, string][] = [
   ["agenda", "Agenda"],
   ["clientes", "Clientes"],
   ["contactar", "Para contactar"],
   ["financeiro", "Financeiro"],
+  ["cartao", "Cartão"],
+  ["regras", "Regras do cartão"],
 ];
 
 type Ctx = { clinica: string; servicos: Servico[]; abrirCliente: (id: string) => void };
@@ -66,7 +70,7 @@ export function Painel() {
   );
 }
 
-function Entrar() {
+export function Entrar() {
   const [erro, setErro] = useState<string | null>(null);
   const [aEntrar, setAEntrar] = useState(false);
   const [modo, setModo] = useState<"entrar" | "esqueci" | "enviado">("entrar");
@@ -191,6 +195,8 @@ function Area() {
         {aba === "clientes" && <Clientes selecionado={cliente} onSelecionar={setCliente} />}
         {aba === "contactar" && <Contactar />}
         {aba === "financeiro" && <Financeiro />}
+        {aba === "cartao" && <CartaoPainel />}
+        {aba === "regras" && <RegrasCartao />}
       </main>
     </PainelCtx.Provider>
   );
