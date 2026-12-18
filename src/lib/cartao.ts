@@ -1,7 +1,10 @@
 // Partilhado pelo cartão da cliente, pela app da equipa e pelo painel.
-export const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://carsill.vercel.app").replace(/\/$/, "");
-export const linkCartao = (token: string) => `${SITE}/cartao/${token}`;
-export const linkAderir = (codigoAmiga?: string) => `${SITE}/aderir${codigoAmiga ? `?amiga=${codigoAmiga}` : ""}`;
+// Endereço do site nos links enviados por WhatsApp e no QR do cartaz. No browser usa o próprio endereço
+// (assim a pré-visualização gera links da pré-visualização); no servidor, o site principal.
+const SITE_FIXO = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+export const site = () => SITE_FIXO ?? (typeof window !== "undefined" ? window.location.origin : "https://carsill.vercel.app");
+export const linkCartao = (token: string) => `${site()}/cartao/${token}`;
+export const linkAderir = (codigoAmiga?: string) => `${site()}/aderir${codigoAmiga ? `?amiga=${codigoAmiga}` : ""}`;
 
 // Substitui [Nome] e [link] nos textos editáveis do painel.
 export const preencherMensagem = (texto: string, nome: string, link = "") =>
