@@ -40,9 +40,10 @@ body {
   font-size: 0.72rem;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
   cursor: pointer;
 }
+.btn:active:not(:disabled) { transform: scale(0.97); }
 .btn-cheio { background: var(--color-tinta); color: var(--color-creme); }
 .btn-cheio:hover { background: var(--color-ouro-escuro); }
 .btn-linha { border: 1px solid var(--color-tinta); }
@@ -50,6 +51,16 @@ body {
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 :focus-visible { outline: 2px solid var(--color-ouro-escuro); outline-offset: 3px; }
+::selection { background: var(--color-ouro-claro); color: var(--color-tinta); }
+
+/* Ligações "Marcar" com seta que avança ao passar o rato. */
+.seta { display: inline-flex; align-items: baseline; gap: 0.45em; cursor: pointer; transition: color 0.25s; }
+.seta::after { content: "→"; letter-spacing: 0; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.seta:hover::after, .seta:focus-visible::after { transform: translateX(4px); }
+
+/* Sublinhado que cresce da esquerda nas ligações do menu. */
+.sublinha { background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; padding-bottom: 3px; transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.25s; }
+.sublinha:hover, .sublinha:focus-visible { background-size: 100% 1px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .surgir { animation: surgir 0.9s ease-out both; }

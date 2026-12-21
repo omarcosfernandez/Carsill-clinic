@@ -15,9 +15,9 @@ export function Cabecalho() {
             <Simbolo className="h-7 w-auto" />
             <span className="font-serif text-2xl font-light tracking-wide texto-ouro">Carsill</span>
           </Link>
-          <nav className="hidden gap-10 md:flex">
-            {[["Tratamentos", "/tratamentos"], ["Preços", "/#tratamentos"], ["Contacto", "#contacto"]].map(([t, h]) => (
-              <a key={h} href={h} className="rotulo text-tinta-suave hover:text-tinta">{t}</a>
+          <nav className="hidden gap-9 md:flex">
+            {[["Tratamentos", "/tratamentos"], ["Preços", "/#precos"], ["Cartão", "/#cartao"], ["A clínica", "/#clinica"], ["Contacto", "#contacto"]].map(([t, h]) => (
+              <a key={h} href={h} className="sublinha rotulo text-tinta-suave hover:text-tinta">{t}</a>
             ))}
           </nav>
           <BotaoMarcar className="btn btn-cheio !px-5 !py-3" />
