@@ -57,9 +57,6 @@ export const catalogo: Categoria[] = [
   },
 ];
 
-export const preco = (s: Servico) =>
-  s.precoCents == null
-    ? "Sob consulta"
-    : `${s.aPartirDe ? "desde " : ""}${(s.precoCents / 100).toLocaleString("pt-PT", {
-        minimumFractionDigits: s.precoCents % 100 ? 2 : 0,
-      })} €`;
+export const euros = (cents: number) =>
+  `${(cents / 100).toLocaleString("pt-PT", { minimumFractionDigits: cents % 100 ? 2 : 0 })} €`;
+export const preco = (s: Servico) => (s.precoCents == null ? "Sob consulta" : `${s.aPartirDe ? "desde " : ""}${euros(s.precoCents)}`);

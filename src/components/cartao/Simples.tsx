@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Simbolo } from "@/components/Marca";
+import { Palavra, Simbolo } from "@/components/Marca";
 
 // Moldura leve para as páginas do cartão (telemóvel primeiro).
 export function PaginaSimples({ children, largura = "max-w-md" }: { children: React.ReactNode; largura?: string }) {
@@ -9,7 +9,7 @@ export function PaginaSimples({ children, largura = "max-w-md" }: { children: Re
         <div className={`mx-auto flex ${largura} items-center justify-between px-6 py-4`}>
           <Link href="/" className="flex items-center gap-3" aria-label="Carsill Clinic, início">
             <Simbolo className="h-7 w-auto" />
-            <span className="font-serif text-2xl font-light tracking-wide texto-ouro">Carsill</span>
+            <Palavra className="h-6 w-auto text-ouro-escuro" />
           </Link>
           <span className="rotulo text-tinta-suave">Cartão de cliente</span>
         </div>
