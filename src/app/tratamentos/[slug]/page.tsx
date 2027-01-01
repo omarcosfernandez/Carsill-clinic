@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { preco } from "@/data/catalogo";
 import { categorias, conteudoPorSlug, conteudos } from "@/data/conteudo";
 import { obterCatalogo } from "@/lib/catalogo-servidor";
-import { BotaoMarcar, ReservaProvider } from "@/components/Reserva";
+import { BotaoMarcar, MarcacaoProvider } from "@/components/site/Marcacao";
+import { Linhas, Sobrancelha } from "@/components/site/Toque";
+import { Simbolo } from "@/components/Marca";
 import { Cabecalho, Rodape } from "@/components/Moldura";
 
 export function generateStaticParams() {
@@ -19,12 +21,16 @@ async function dados(slug: string) {
   return { conteudo, catalogo, servico };
 }
 
+// A mão não ilustra tratamentos de pés: nesses fica o símbolo da casa.
+const PES = ["pedicure-tradicional", "pedicure-blindagem", "tratamento-calosidades"];
+
 export async function generateMetadata({ params }: PageProps<"/tratamentos/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const { conteudo, servico } = await dados(slug);
   return {
     title: `${servico?.nome ?? slug} em Lisboa · Carsill Clinic`,
     description: conteudo.resumo,
+    alternates: { canonical: `/tratamentos/${slug}` },
   };
 }
 
@@ -36,109 +42,83 @@ export default async function Tratamento({ params }: PageProps<"/tratamentos/[sl
   const relacionados = conteudos.filter((x) => x.categoria === c.categoria && x.slug !== c.slug).slice(0, 3);
   const nomes = new Map(catalogo.flatMap((k) => k.servicos).map((s) => [s.slug, s.nome]));
 
+  const marcar = reservavel && <BotaoMarcar slug={slug}>Juntar à visita e marcar</BotaoMarcar>;
+
   return (
-    <ReservaProvider catalogo={catalogo}>
-      <Cabecalho />
-      <main className="mx-auto max-w-3xl px-6 py-16">
-        <nav className="rotulo text-tinta-suave" aria-label="Caminho">
-          <Link href="/tratamentos" className="hover:text-tinta">Tratamentos</Link>
-          <span className="mx-2">/</span>
-          <Link href={`/tratamentos#${c.categoria}`} className="hover:text-tinta">{categorias[c.categoria].nome}</Link>
-        </nav>
-
-        <h1 className="mt-6 font-serif text-5xl font-light leading-tight md:text-6xl">{nome}</h1>
-        <p className="mt-4 text-lg leading-relaxed text-tinta-suave">{c.resumo}</p>
-
-        {servico && (
-          <div className="mt-8 flex flex-wrap items-center gap-6 border-y border-ouro/30 py-5">
-            <span className="font-serif text-3xl">{preco(servico)}</span>
-            {reservavel && <span className="text-sm text-tinta-suave">{servico.duracaoMin} min</span>}
-            {reservavel ? (
-              <BotaoMarcar servicoId={servico.id} className="btn btn-cheio ml-auto">Marcar {nome.toLowerCase()}</BotaoMarcar>
-            ) : (
-              <span className="ml-auto text-sm text-tinta-suave">Extra, escolhido durante um serviço de unhas</span>
+    <div className="site">
+      <MarcacaoProvider catalogo={catalogo}>
+        <Cabecalho />
+        <main id="conteudo" className="ficha">
+          <div className={`abertura ${c.categoria}`}>
+            <div>
+              <nav aria-label="Caminho">
+                <Link href="/tratamentos">Tratamentos</Link> / <Link href={`/tratamentos#${c.categoria}`}>{categorias[c.categoria].nome}</Link>
+              </nav>
+              <h1>{nome}</h1>
+              <p>{c.resumo}</p>
+              {servico && <p className="preco">{reservavel ? preco(servico) : `mais ${preco(servico)}`}</p>}
+              {marcar || <p>Acrescenta-se a qualquer serviço de unhas.</p>}
+            </div>
+            {c.categoria === "faciais" ? <Sobrancelha fixo={slug} /> : c.categoria === "corporais" ? <Linhas modo={slug} /> : PES.includes(slug) ? <Simbolo className="sinal" traco={3} /> : (
+              // eslint-disable-next-line @next/next/no-img-element -- já no tamanho certo
+              <img src="/site/mao-telemovel.webp" alt="" width={800} height={800} />
             )}
           </div>
-        )}
 
-        <Seccao titulo="O que é">
-          {c.oQueE.map((t) => <p key={t}>{t}</p>)}
-        </Seccao>
-
-        <Seccao titulo="Como decorre">
-          <ol className="list-decimal space-y-2 pl-5 marker:text-ouro-escuro">
-            {c.comoDecorre.map((t) => <li key={t}>{t}</li>)}
-          </ol>
-        </Seccao>
-
-        {c.indicadoPara && (
-          <Seccao titulo="Para quem é indicado">
-            <ul className="list-disc space-y-2 pl-5 marker:text-ouro-escuro">
-              {c.indicadoPara.map((t) => <li key={t}>{t}</li>)}
-            </ul>
-          </Seccao>
-        )}
-
-        {c.cuidados && (
-          <Seccao titulo="Cuidados depois">
-            <ul className="list-disc space-y-2 pl-5 marker:text-ouro-escuro">
-              {c.cuidados.map((t) => <li key={t}>{t}</li>)}
-            </ul>
-          </Seccao>
-        )}
-
-        {c.historia && (
-          <Seccao titulo="Um pouco de história">
-            <p>{c.historia}</p>
-          </Seccao>
-        )}
-
-        {c.perguntas && (
-          <Seccao titulo="Perguntas frequentes">
-            <dl className="space-y-5">
-              {c.perguntas.map((q) => (
-                <div key={q.p}>
-                  <dt className="font-medium text-tinta">{q.p}</dt>
-                  <dd className="mt-1">{q.r}</dd>
-                </div>
-              ))}
-            </dl>
-          </Seccao>
-        )}
-
-        {reservavel && (
-          <div className="mt-16 bg-creme-escuro/60 p-8 text-center">
-            <p className="font-serif text-3xl font-light">Pronta para marcar?</p>
-            <BotaoMarcar servicoId={servico.id} className="btn btn-cheio mt-6">Escolher dia e hora</BotaoMarcar>
+          <div className="leitura">
+            <section>
+              <h2>O que é</h2>
+              <div>{c.oQueE.map((t) => <p key={t}>{t}</p>)}</div>
+            </section>
+            <section>
+              <h2>Como decorre</h2>
+              <ol>{c.comoDecorre.map((t) => <li key={t}>{t}</li>)}</ol>
+            </section>
+            {c.indicadoPara && (
+              <section>
+                <h2>Para quem é indicado</h2>
+                <ul>{c.indicadoPara.map((t) => <li key={t}>{t}</li>)}</ul>
+              </section>
+            )}
+            {c.cuidados && (
+              <section>
+                <h2>Cuidados depois</h2>
+                <ul>{c.cuidados.map((t) => <li key={t}>{t}</li>)}</ul>
+              </section>
+            )}
+            {c.historia && (
+              <section>
+                <h2>Um pouco de história</h2>
+                <p>{c.historia}</p>
+              </section>
+            )}
+            {c.perguntas && (
+              <section>
+                <h2>Perguntas frequentes</h2>
+                <dl>{c.perguntas.map((q) => <div key={q.p}><dt>{q.p}</dt><dd>{q.r}</dd></div>)}</dl>
+              </section>
+            )}
+            {marcar && (
+              <section className="remate">
+                <h2>{nome}, {preco(servico)}</h2>
+                <div><p>Diga-nos o dia que prefere e confirmamos o horário por WhatsApp.</p>{marcar}</div>
+              </section>
+            )}
           </div>
-        )}
 
-        {relacionados.length > 0 && (
-          <section className="mt-16">
-            <h2 className="rotulo text-ouro-escuro">Também em {categorias[c.categoria].nome.toLowerCase()}</h2>
-            <ul className="mt-4 divide-y divide-ouro/20">
-              {relacionados.map((r) => (
-                <li key={r.slug}>
-                  <Link href={`/tratamentos/${r.slug}`} className="flex items-baseline justify-between gap-4 py-3 hover:text-ouro-escuro">
-                    <span className="font-serif text-xl">{nomes.get(r.slug) ?? r.slug}</span>
-                    <span className="text-sm text-tinta-suave">{r.resumo}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </main>
-      <Rodape />
-    </ReservaProvider>
-  );
-}
-
-function Seccao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-12">
-      <h2 className="font-serif text-3xl font-light texto-ouro">{titulo}</h2>
-      <div className="mt-4 space-y-4 leading-relaxed text-tinta-suave">{children}</div>
-    </section>
+          {relacionados.length > 0 && (
+            <section className="tambem">
+              <h2>Também em {categorias[c.categoria].nome.toLowerCase()}</h2>
+              <ul>
+                {relacionados.map((r) => (
+                  <li key={r.slug}><Link href={`/tratamentos/${r.slug}`}><b>{nomes.get(r.slug) ?? r.slug}</b><small>{r.resumo}</small></Link></li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </main>
+        <Rodape />
+      </MarcacaoProvider>
+    </div>
   );
 }
