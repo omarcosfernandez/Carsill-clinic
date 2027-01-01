@@ -14,7 +14,7 @@ export async function obterCatalogo(): Promise<Categoria[]> {
   if (error || !data?.length) {
     // Base de dados em pausa ou sem resposta: o site continua no ar com a tabela guardada no código.
     console.error("Catálogo: a usar a tabela local.", error?.message ?? "sem serviços");
-    cacheLife("seconds");
+    cacheLife("minutes"); // "seconds" tiraria a página do conteúdo estático e o build falharia
     return catalogoLocal;
   }
   cacheLife("minutes"); // mudanças de preço aparecem no site em poucos minutos
